@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Kirtimaan AI</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:dark;--bg:#090e1d;--panel:#111a30;--line:#253453;--blue:#4f8cff;--purple:#9b72ff;--muted:#9eacc7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#18264a 0,#090e1d 48%);color:#f4f7ff;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:18px}
+header{display:flex;align-items:center;gap:12px;padding:10px 2px 18px;border-bottom:1px solid var(--line)}
+.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;font-size:23px;box-shadow:0 0 28px #567cff55}
+.brand{font-weight:750;letter-spacing:.08em}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.status{margin-left:auto;font-size:12px;color:#9ee6c1;border:1px solid #2c7056;padding:6px 9px;border-radius:20px}
+.hero{text-align:center;padding:30px 8px 18px}.orb{width:112px;height:112px;margin:0 auto 15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6e6ff,#689cff 22%,#6d50d8 55%,#171b4a 75%);box-shadow:0 0 30px #648dff88, inset -10px -12px 25px #070d2a;position:relative}
+.orb:after{content:"";position:absolute;inset:-9px;border:1px solid #779aff66;border-radius:50%;box-shadow:0 0 22px #678dff44}
+h1{font-size:25px;margin:0 0 7px}.hero p{color:var(--muted);margin:0;font-size:14px}
+main{flex:1;display:flex;flex-direction:column;gap:12px;padding:10px 0 18px}
+.welcome,.message,.tool{background:#111a30d9;border:1px solid var(--line);border-radius:17px;padding:14px}
+.welcome strong{display:block;margin-bottom:5px}.welcome span{color:var(--muted);font-size:14px}
+#chat{display:flex;flex-direction:column;gap:10px}.message{max-width:88%;white-space:pre-wrap;line-height:1.45}.user{align-self:flex-end;background:#203b70;border-color:#4269ad}.assistant{align-self:flex-start}
+.composer{position:sticky;bottom:0;background:#090e1dee;padding:12px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+form{display:flex;gap:8px}input{min-width:0;flex:1;background:#111a30;border:1px solid #314365;border-radius:15px;padding:14px;color:white;font-size:15px;outline:none}button{border:0;border-radius:14px;padding:0 17px;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;font-weight:700;font-size:15px}
+.quick{display:flex;gap:8px;overflow:auto;padding-top:10px}.quick button{white-space:nowrap;background:#17233d;border:1px solid var(--line);padding:9px 12px;font-size:12px}
+footer{text-align:center;color:#7786a3;font-size:11px;padding:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">✦</div><div><div class="brand">KIRTIIMAAN AI</div><div class="sub">Your personal AI assistant</div></div><div class="status">● Prototype</div></header>
+<section class="hero"><div class="orb"></div><h1>Namaste, Kirtimaan!</h1><p>Your personal assistant starts here.</p></section>
+<main>
+<div class="welcome"><strong>What can I help you with?</strong><span>Ask a question, plan a task, or explore an idea. This starter currently runs in demo mode.</span></div>
+<div id="chat" aria-live="polite"></div>
+</main>
+<section class="composer">
+<form id="form"><input id="prompt" autocomplete="off" placeholder="Message Kirtimaan AI..." aria-label="Message"><button type="submit">Send</button></form>
+<div class="quick"><button type="button" data-prompt="Help me plan my day">Plan my day</button><button type="button" data-prompt="Explain a topic simply">Explain something</button><button type="button" data-prompt="Help me with my lab career">Career help</button><button type="button" data-prompt="What can you do?">Capabilities</button></div>
+</section>
+<footer>Private prototype • Chat history stays in this browser</footer>
+</div>
+<script>
+const chat=document.getElementById('chat'), form=document.getElementById('form'), input=document.getElementById('prompt');
+let history=[];try{history=JSON.parse(localStorage.getItem('kai_history')||'[]')}catch(e){}
+function bubble(role,text){const el=document.createElement('div');el.className='message '+role;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
+function render(){chat.innerHTML='';history.forEach(m=>bubble(m.role,m.text))}
+function reply(text){
+ const t=text.toLowerCase();
+ if(t.includes('capabilit')||t.includes('what can you do')) return 'I am Kirtimaan AI, currently a starter prototype. The next development step is connecting a real AI model, then adding memory, voice, research and approved automations.';
+ if(t.includes('career')||t.includes('lab')) return 'I can help organize your lab career goals, prepare interview questions and plan job searches. A live AI connection is not enabled in this prototype yet.';
+ if(t.includes('day')||t.includes('plan')) return 'Let’s make a simple plan: 1) choose your most important task, 2) set a realistic time, 3) complete it, 4) review what is left.';
+ return 'I received your message: "'+text+'". This is the offline demo version, so it cannot generate a live AI answer yet. We will connect the AI brain in the next phase.';
+}
+form.addEventListener('submit',e=>{e.preventDefault();const text=input.value.trim();if(!text)return;history.push({role:'user',text});bubble('user',text);const answer=reply(text);history.push({role:'assistant',text:answer});bubble('assistant',answer);localStorage.setItem('kai_history',JSON.stringify(history));input.value='';});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;input.focus()}));
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
